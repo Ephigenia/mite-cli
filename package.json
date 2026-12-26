@@ -78,7 +78,7 @@
     "mite-api": "0.1.1",
     "nconf": "0.13.0",
     "node-fetch": "2.7.0",
-    "open": "11.0.2",
+    "open": "11.0.4",
     "table": "6.9.0",
     "tabtab": "3.0.2",
     "weeknumber": "1.2.1"
@@ -86,10 +86,10 @@
   "devDependencies": {
     "@commitlint/cli": "21.2.2",
     "@commitlint/config-angular": "21.2.2",
-    "chai": "6.2.2",
+    "chai": "6.3.0",
     "eslint": "10.10.0",
     "husky": "9.1.7",
-    "mocha": "12.0.1",
+    "mocha": "12.0.3",
     "nyc": "18.0.0",
     "pinst": "3.0.0"
   }

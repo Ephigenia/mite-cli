@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 'use strict';
 
-const fs = require('fs');
 const { program } = require('commander');
 const util = require('util');
 const inquirer = require('inquirer');
@@ -17,6 +16,7 @@ const {
   MissingRequiredArgumentError,
   GeneralError
 } = require('./lib/errors');
+const { readPipedInput } = require('./lib/stdin');
 
 program
   .version(pkg.version)
@@ -212,20 +212,20 @@ async function main(timeEntryId, note) {
 
   // detect if there’s any input piped into the program and use this input
   // as note
-  if (process.stdin.isTTY === undefined) {
-    note = fs.readFileSync('/dev/stdin', 'utf-8');
+  const pipedNote = await readPipedInput();
+  if (pipedNote !== undefined) {
+    note = pipedNote;
   }
 
   return getTimeEntryData(timeEntryId)
     .then(getUpdatedTimeEntryData.bind(this, program.opts(), note))
     .then(entry => updateTimeEntry(entry.id, entry).then(() => entry))
-    .then(entry => process.stdout.write(`Successfully modified note of time entry (id: ${entry.id})\n`))
-    .catch(handleError);
+    .then(entry => process.stdout.write(`Successfully modified note of time entry (id: ${entry.id})\n`));
 }
 
 try {
   program
-    .action(main)
+    .action((...args) => main(...args).catch(handleError))
     .parse();
 } catch (err) {
   handleError(err);
