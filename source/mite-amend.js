@@ -212,7 +212,7 @@ async function main(timeEntryId, note) {
 
   // detect if there’s any input piped into the program and use this input
   // as note
-  const pipedNote = readPipedInput();
+  const pipedNote = await readPipedInput();
   if (pipedNote !== undefined) {
     note = pipedNote;
   }
@@ -220,13 +220,12 @@ async function main(timeEntryId, note) {
   return getTimeEntryData(timeEntryId)
     .then(getUpdatedTimeEntryData.bind(this, program.opts(), note))
     .then(entry => updateTimeEntry(entry.id, entry).then(() => entry))
-    .then(entry => process.stdout.write(`Successfully modified note of time entry (id: ${entry.id})\n`))
-    .catch(handleError);
+    .then(entry => process.stdout.write(`Successfully modified note of time entry (id: ${entry.id})\n`));
 }
 
 try {
   program
-    .action(main)
+    .action((...args) => main(...args).catch(handleError))
     .parse();
 } catch (err) {
   handleError(err);

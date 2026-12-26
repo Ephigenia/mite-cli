@@ -58,12 +58,15 @@ Examples:
     args = args.slice(0, -1);
 
     // get note from stdin when piping note into the command
-    const pipedNote = readPipedInput();
-    if (pipedNote !== undefined) {
-      // shift the other arguments one to the left so that the order is correct
-      args.unshift(pipedNote);
-    }
-    main.apply(main, args).catch(handleError)
+    return readPipedInput()
+      .then(pipedNote => {
+        if (pipedNote !== undefined) {
+          // shift the other arguments one to the left so that the order is correct
+          args.unshift(pipedNote);
+        }
+        return main.apply(main, args);
+      })
+      .catch(handleError)
       .catch(err => {
         // eslint-disable-next-line no-console
         console.error('Error while creating time entry:', err.message || err);
