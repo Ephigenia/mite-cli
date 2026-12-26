@@ -4,6 +4,14 @@ const formater = require('./../formater');
 const { BUDGET_TYPE } = require('./../../lib/constants');
 const supportsExtendedFormat = require('./../data-output').supportsExtendedFormat;
 
+module.exports.filterByCustomer = (query, project) => {
+  if (!query) return true;
+  const search = query.toLowerCase();
+  return [project.customer_name, project.customer_id].some(value =>
+    String(value ?? '').toLowerCase().includes(search)
+  );
+};
+
 function getBudgetUsage(project) {
   if (!project.used_budget) return undefined;
   let percentage = 0;

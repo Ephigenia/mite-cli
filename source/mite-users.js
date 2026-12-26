@@ -47,8 +47,8 @@ Note that users with the role time-tracker will not be able to list users!
     })
   )
   .option(
-    '--search <regexp>',
-    'Optional cient-side regexp searching in user name, email and note.'
+    '--search <query>',
+    'Optional case-insensitive literal text search in user name, email and note.'
   )
   .option.apply(program, commandOptions.toArgs(commandOptions.plain))
   .option.apply(program, commandOptions.toArgs(commandOptions.pretty))
@@ -64,10 +64,7 @@ Examples:
   list all users
     mite users
 
-  search for a specific user that exactly matches
-    mite users --search "^marc$"
-
-  search for a users that somewhat match the regexp
+  search users by name, email or note
     mite users --search "steph"
 
   show all time tracking users from a company (all have a ephigenia.de email address)
@@ -80,28 +77,6 @@ Examples:
     mite users --columns id,role,name,email,archived,language --json > users.json
   `);
 
-/**
- * Filter function for matching a user against a search query which searches
- * in email, name and note
- *
- * @param {String} query
- * @param {Object} user
- * @param {String} user.email
- * @param {String} user.name
- * @param {String} user.note
- * @return {Boolean}
- */
-function filterUsersByQuery(query, user) {
-  // no query given pass all projects as there’s probably no "search"
-  // argument given to the CLI
-  if (!query) {
-    return true;
-  }
-  const regexp = new RegExp(program.search, 'i');
-  const target = [user.name, user.email, user.note].join('');
-  return target.match(regexp);
-}
-
 async function main() {
   const opts = program.opts();
   const miteApi = require('./lib/mite-api')(config.get());
@@ -110,14 +85,13 @@ async function main() {
     limit: 1000,
     offset: 0,
     ...(opts.email && { email: opts.email }),
-    ...(opts.search && { query: opts.search }),
   };
 
   return miteApi.getUsers(options)
     .then((users) => users
       .filter(({ archived }) => opts.archived === 'all' && true || archived === opts.archived)
       .filter(({ role }) => !opts.role && true || opts.role.indexOf(role) > -1)
-      .filter(filterUsersByQuery.bind(this, opts.search))
+      .filter(usersCommand.filterByQuery.bind(null, opts.search))
     )
     .then(items => miteApi.sort(
       items,

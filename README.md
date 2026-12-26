@@ -552,6 +552,9 @@ List user accounts while client-side search in name, email & note, sort by email
     │      12345 │ time_tracker │ Heinz Frankfurt │ email2@host.com             │                                                    │
     └────────────┴──────────────┴─────────────────┴─────────────────────────────┴────────────────────────────────────────────────────┘
 
+The `--search` option matches case-insensitive literal text, not regular expressions.
+Update existing commands that use regular expressions for user searches.
+
 List archived user accounts
 
     mite user --archived
@@ -649,6 +652,13 @@ List, filter and search for projects. Example showing only archived projects ord
     ├───────────────┼──────────────────────────┼─────────────┼──────────────┼────────────┼────────────┤
     │ Deployment    │ Example ltd. (73625)     │     80:00 h │      38:48 h │ █████░░░░░ │          - │
     └───────────────┴──────────────────────────┴─────────────┴──────────────┴────────────┴────────────┘
+
+Filter by a case-insensitive literal substring of the customer name or ID:
+
+    mite project list --customer webcompany
+
+The `--customer` option treats regular expression characters literally.
+Previously, it accepted regular expressions; update existing commands that use them.
 
 Export all projects using other columns as CSV:
 
