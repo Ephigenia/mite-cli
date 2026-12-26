@@ -10,13 +10,15 @@ on:
       - alpha
       - beta
 
-permissions:
-  contents: read
+permissions: {}
 
 jobs:
   lint:
     name: Lint Code Base
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      statuses: write
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
@@ -37,6 +39,8 @@ jobs:
   test:
     name: nodejs
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
 
     strategy:
       matrix:
@@ -59,6 +63,8 @@ jobs:
 
   smoke-test:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     strategy:
       matrix:
         nodeVersion: [20.x, 22.x, 24.x]
@@ -74,6 +80,8 @@ jobs:
   package-validation:
     name: npm package
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
