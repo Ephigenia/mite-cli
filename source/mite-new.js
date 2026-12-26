@@ -11,6 +11,7 @@ const miteApi = require('./lib/mite-api')(config.get());
 const miteTracker = require('./lib/mite-tracker')(config.get());
 const formater = require('./lib/formater');
 const { handleError } = require('./lib/errors');
+const { readPipedInput } = require('./lib/stdin');
 
 program
   .version(pkg.version)
@@ -52,18 +53,20 @@ Examples:
   Create a note from the last git commit message
     git log -1 --pretty=%B | xargs echo -n | mite new projectx communication 30
 `)
-  .action(function(note) {
+  .action(function() {
     let args = Array.prototype.slice.call(arguments);
     args = args.slice(0, -1);
 
-    // get not from stdin when piping note into the command
-    if (process.stdin.isTTY === undefined) {
-      // shift the other arguments one to the left so that the order is correct
-      const fs = require("fs");
-      note = fs.readFileSync("/dev/stdin", "utf-8");
-      args.unshift(note);
-    }
-    main.apply(main, args).catch(handleError)
+    // get note from stdin when piping note into the command
+    return readPipedInput()
+      .then(pipedNote => {
+        if (pipedNote !== undefined) {
+          // shift the other arguments one to the left so that the order is correct
+          args.unshift(pipedNote);
+        }
+        return main.apply(main, args);
+      })
+      .catch(handleError)
       .catch(err => {
         // eslint-disable-next-line no-console
         console.error('Error while creating time entry:', err.message || err);
