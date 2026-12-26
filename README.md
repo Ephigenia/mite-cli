@@ -552,6 +552,9 @@ List user accounts while client-side search in name, email & note, sort by email
     │      12345 │ time_tracker │ Heinz Frankfurt │ email2@host.com             │                                                    │
     └────────────┴──────────────┴─────────────────┴─────────────────────────────┴────────────────────────────────────────────────────┘
 
+The `--search` option matches case-insensitive literal text, not regular expressions.
+Update existing commands that use regular expressions for user searches.
+
 List archived user accounts
 
     mite user --archived

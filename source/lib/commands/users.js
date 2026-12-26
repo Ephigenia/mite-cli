@@ -2,6 +2,12 @@
 
 const formater = require('./../formater');
 
+module.exports.filterByQuery = (query, user) => {
+  if (!query) return true;
+  const target = [user.name, user.email, user.note].join('');
+  return target.toLowerCase().includes(query.toLowerCase());
+};
+
 module.exports.sort = {
   default: 'name',
   options: [
