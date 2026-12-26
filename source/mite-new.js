@@ -53,7 +53,7 @@ Examples:
   Create a note from the last git commit message
     git log -1 --pretty=%B | xargs echo -n | mite new projectx communication 30
 `)
-  .action(function(note) {
+  .action(function() {
     let args = Array.prototype.slice.call(arguments);
     args = args.slice(0, -1);
 
