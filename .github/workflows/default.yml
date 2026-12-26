@@ -11,18 +11,18 @@ on:
       - beta
 
 permissions:
-  contents: read      # semantic-release needs this to publish GitHub releases/tags
+  contents: read
 
 jobs:
   lint:
     name: Lint Code Base
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v7
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         # Full git history is needed to get a proper list of changed files within `super-linter`
         fetch-depth: 0
-    - uses: github/super-linter/slim@v7
+    - uses: github/super-linter/slim@34dfdddf86c8da9508e3c52eb27bd8ac98d5d8a6 # v7
       env:
         DEFAULT_BRANCH: master
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -43,15 +43,15 @@ jobs:
         nodeVersion: [20.x, 22.x, 24.x]
 
     steps:
-    - uses: actions/checkout@v7
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     - name: Use Node.js ${{ matrix.nodeVersion }}
-      uses: actions/setup-node@v7
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
       with:
         node-version: ${{ matrix.nodeVersion }}
         cache: 'npm'
     - run: npm ci --no-audit --ignore-scripts
     - run: npm test
-    - uses: actions/upload-artifact@v7
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
       with:
         name: code-coverage-report-node-${{ matrix.nodeVersion }}
         path: coverage
@@ -63,10 +63,73 @@ jobs:
       matrix:
         nodeVersion: [20.x, 22.x, 24.x]
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: ${{ matrix.nodeVersion }}
           cache: 'npm'
       - run: npm ci --no-audit --ignore-scripts
       - run: npm run start -- help
+
+  package-validation:
+    name: npm package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 20.x
+      - name: Pack package
+        run: npm pack --ignore-scripts --json --pack-destination "$RUNNER_TEMP" > "$RUNNER_TEMP/pack.json"
+      - name: Verify CLI entry is included
+        run: jq --exit-status '.[0].files | any(.path == "source/mite.js")' "$RUNNER_TEMP/pack.json"
+      - name: Install and smoke-test packed CLI
+        run: |
+          tarball="$(jq -r '.[0].filename' "$RUNNER_TEMP/pack.json")"
+          npm install --prefix "$RUNNER_TEMP/package-test" --ignore-scripts --no-audit --no-fund "$RUNNER_TEMP/$tarball"
+          "$RUNNER_TEMP/package-test/node_modules/.bin/mite" --help
+
+  release-please:
+    if: github.event_name == 'push' && (github.ref_name == 'master' || github.ref_name == 'alpha')
+    needs: [lint, test, smoke-test, package-validation]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+    steps:
+      - uses: googleapis/release-please-action@d924ee204dc18e07d755af374de815a1fe5b2c90 # v5
+        id: release
+        with:
+          token: ${{ secrets.GH_TOKEN || secrets.GITHUB_TOKEN }}
+          release-type: node
+          target-branch: ${{ github.ref_name }}
+
+  publish:
+    if: needs.release-please.outputs.release_created == 'true'
+    needs: [release-please]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+          registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false
+      - name: Check npm trusted-publishing support
+        run: |
+          npm_version="$(npm --version)"
+          node -e "const [major, minor, patch] = process.argv[1].split('.').map(Number);
+            if (major < 11 || (major === 11 && (minor < 5 || (minor === 5 && patch < 1)))) {
+              console.error('npm 11.5.1 or later is required for trusted publishing; found ' + process.argv[1]);
+              process.exit(1);
+            }" "$npm_version"
+      - run: npm publish --provenance --tag alpha
+        if: github.ref_name == 'alpha'
+      - run: npm publish --provenance
+        if: github.ref_name == 'master'
