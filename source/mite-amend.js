@@ -85,7 +85,7 @@ Examples:
     mite amend "created a programmable list of items"
 
   Append a text to the currently running entry (while you’re working on it)
-    mite amend --apend "added some other stuff"
+    mite amend --append "added some other stuff"
 
   Change project and service
     mite amend 12345678 --service-id 918772 --project-id 129379
