@@ -8,66 +8,65 @@ Easy to use CLI tool for creating, listing, starting and stopping time tracking 
 [![FOSSA Status](https://app.fossa.io/api/projects/git%2Bgithub.com%2FEphigenia%2Fmite-cli.svg?type=shield)](https://app.fossa.io/projects/git%2Bgithub.com%2FEphigenia%2Fmite-cli?ref=badge_shield)
 [![Language grade: JavaScript](https://img.shields.io/lgtm/grade/javascript/g/Ephigenia/mite-cli.svg?logo=lgtm&logoWidth=18)](https://lgtm.com/projects/g/Ephigenia/mite-cli/context:javascript)
 [![Language grade: JavaScript](https://img.shields.io/lgtm/grade/javascript/g/Ephigenia/mite-cli.svg?logo=lgtm&logoWidth=18)](https://lgtm.com/projects/g/Ephigenia/mite-cli/context:javascript)
-[![Rate on Openbase](https://badges.openbase.com/js/rating/mite-cli.svg)](https://openbase.com/js/mite-cli?utm_source=embedded&utm_medium=badge&utm_campaign=rate-badge)
 
 - [Features](#features)
 - [Installation](#installation)
-    - [Global](#global)
-    - [Local](#local)
-    - [via NPX](#via-npx)
+  - [Global](#global)
+  - [Local](#local)
+  - [via NPX](#via-npx)
 - [Configuration](#configuration)
-    - [Configuration Options](#configuration-options)
-        - [Defaults](#defaults)
-    - [Auto-Completion](#auto-completion)
+  - [Configuration Options](#configuration-options)
+    - [Defaults](#defaults)
+  - [Auto-Completion](#auto-completion)
 - [Usage](#usage)
-    - [Time Entries](#time-entries)
-        - [List](#list)
-            - [Filter by time](#filter-by-time)
-            - [Other Filters](#other-filters)
-            - [Grouping / Reports](#grouping--reports)
-            - [Advanced Examples](#advanced-examples)
-        - [Disabling Unicode Characters](#disabling-unicode-characters)
-        - [Create Time-Entries](#create-time-entries)
-            - [Interactive](#interactive)
-            - [Non-Interactive](#non-interactive)
-            - [Shortcuts](#shortcuts)
-            - [Advanced Usage](#advanced-usage)
-            - [Start & Open Entry](#start--open-entry)
-        - [Tracker](#tracker)
-            - [Start Tracking](#start-tracking)
-            - [Resume Tracking](#resume-tracking)
-            - [Stop Tracking](#stop-tracking)
-        - [Modify Time-Entries](#modify-time-entries)
-            - [Change Note](#change-note)
-            - [Change Service or Project](#change-service-or-project)
-            - [Set Tracked Time](#set-tracked-time)
-            - [Adding/Removing Time](#addingremoving-time)
-            - [Move Time Entry to another date](#move-time-entry-to-another-date)
-            - [Un-/Lock Entry](#un-lock-entry)
-        - [Delete entry](#delete-entry)
-        - [Open](#open)
-    - [Users](#users)
-    - [Customers](#customers)
-        - [Create Customer](#create-customer)
-        - [Update Customer](#update-customer)
-        - [Delete Customer](#delete-customer)
-    - [Projects](#projects)
-        - [Create Project](#create-project)
-        - [Update Project](#update-project)
-        - [Delete Project](#delete-project)
-    - [Services](#services)
-        - [Update Service](#update-service)
-        - [Delete Service](#delete-service)
+  - [Time Entries](#time-entries)
+    - [List](#list)
+      - [Filter by time](#filter-by-time)
+      - [Other Filters](#other-filters)
+      - [Grouping / Reports](#grouping--reports)
+      - [Advanced Examples](#advanced-examples)
+    - [Disabling Unicode Characters](#disabling-unicode-characters)
+    - [Create Time-Entries](#create-time-entries)
+      - [Interactive](#interactive)
+      - [Non-Interactive](#non-interactive)
+      - [Shortcuts](#shortcuts)
+      - [Advanced Usage](#advanced-usage)
+      - [Start \& Open Entry](#start--open-entry)
+    - [Tracker](#tracker)
+      - [Start Tracking](#start-tracking)
+      - [Resume Tracking](#resume-tracking)
+      - [Stop Tracking](#stop-tracking)
+    - [Modify Time-Entries](#modify-time-entries)
+      - [Change Note](#change-note)
+      - [Change Service or Project](#change-service-or-project)
+      - [Set Tracked Time](#set-tracked-time)
+      - [Adding/Removing Time](#addingremoving-time)
+      - [Move Time Entry to another date](#move-time-entry-to-another-date)
+      - [Un-/Lock Entry](#un-lock-entry)
+    - [Delete entry](#delete-entry)
+    - [Open](#open)
+  - [Users](#users)
+  - [Customers](#customers)
+    - [Create Customer](#create-customer)
+    - [Update Customer](#update-customer)
+    - [Delete Customer](#delete-customer)
+  - [Projects](#projects)
+    - [Create Project](#create-project)
+    - [Update Project](#update-project)
+    - [Delete Project](#delete-project)
+  - [Services](#services)
+    - [Update Service](#update-service)
+    - [Delete Service](#delete-service)
 - [Advanced Topics](#advanced-topics)
-    - [Cache](#cache)
-    - [Columns](#columns)
-    - [Plotting Charts](#plotting-charts)
-    - [Alternate Output formats](#alternate-output-formats)
-    - [Exporting CSVs](#exporting-csvs)
-    - [Batch-Edit Time Entries](#batch-edit-time-entries)
-    - [Monthly/Daily summary](#monthlydaily-summary)
-    - [Generating PDFs](#generating-pdfs)
-    - [Tmux Integration](#tmux-integration)
+  - [Cache](#cache)
+  - [Columns](#columns)
+  - [Plotting Charts](#plotting-charts)
+  - [Alternate Output formats](#alternate-output-formats)
+  - [Exporting CSVs](#exporting-csvs)
+  - [Batch-Edit Time Entries](#batch-edit-time-entries)
+  - [Monthly/Daily summary](#monthlydaily-summary)
+  - [Generating PDFs](#generating-pdfs)
+  - [Tmux Integration](#tmux-integration)
 - [Other Projects](#other-projects)
 - [Contributing](#contributing)
 - [License](#license)
@@ -129,7 +128,7 @@ Commands:
 Installation
 ===============================================================================
 
-There are tree different ways to use mite-cli.
+There are three different ways to use mite-cli.
 
 Please note that all examples in this README.md assume that you have installed mite-cli globally. If not, just replace the `mite` call with `~/node_modules/.bin/mite` or `npx mite-cli`.
 
@@ -371,7 +370,7 @@ Start creating new time-tracking items right from the command-line. Just pass th
 
     mite new "created some new nice code" my-project programming 35
 
-The duration values can be the number of minutes or a duration string. When you add a plus sign at the end "+", f.e. "3:12+" the time entry is created and eminently started.
+The duration values can be the number of minutes or a duration string. When you add a plus sign at the end "+", f.e. "3:12+" the time entry is created and immediately started.
 
     mite new "researching colors for project" myProject1 programming 0:05+
 
@@ -787,7 +786,7 @@ The following example uses the ids of all time entries to lock them:
 Plotting Charts
 --------------------------------------------------------------------------------
 
-The following command will list all customers from last year and plot their minuets as bar charts to the terminal so that it’s easy to compare the values to each other:
+The following command will list all customers from last year and plot their minutes as bar charts to the terminal so that it’s easy to compare the values to each other:
 
     mite list last_year --group-by year,customer --columns customer,minutes --plain | jq -rM '.[] | @tsv' \
         | sed "$ d" \
@@ -919,7 +918,7 @@ Generating PDFs
 
 The most common use case for creating pdfs is when a client asks for a nice looking pdf with the entries from a specific project and timeframe. The mite-cli cannot create pdfs on it’s own but you can use the power of other tools like [jq](https://stedolan.github.io/jq/) & [md-to-pdf](https://www.npmjs.com/package/md-to-pdf):
 
-    NO_COLOR mite-cli list last_month --project-id 1234 --columns=date,note,duration --json | jq -rM '.[] | @csv' | md-to-pdf > "./time-entries-$(date +%Y%m%d).pdf"
+    NO_COLOR=1 mite-cli list last_month --project-id 1234 --columns=date,note,duration --json | jq -rM '.[] | @csv' | md-to-pdf > "./time-entries-$(date +%Y%m%d).pdf"
 
 `md-to-pdf` can be improved by adding custom stylesheets, templates for headers and footers and can be adjusted to your needs.
 
