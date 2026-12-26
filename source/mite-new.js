@@ -11,6 +11,7 @@ const miteApi = require('./lib/mite-api')(config.get());
 const miteTracker = require('./lib/mite-tracker')(config.get());
 const formater = require('./lib/formater');
 const { handleError } = require('./lib/errors');
+const { readPipedInput } = require('./lib/stdin');
 
 program
   .version(pkg.version)
@@ -56,12 +57,11 @@ Examples:
     let args = Array.prototype.slice.call(arguments);
     args = args.slice(0, -1);
 
-    // get not from stdin when piping note into the command
-    if (process.stdin.isTTY === undefined) {
+    // get note from stdin when piping note into the command
+    const pipedNote = readPipedInput();
+    if (pipedNote !== undefined) {
       // shift the other arguments one to the left so that the order is correct
-      const fs = require("fs");
-      note = fs.readFileSync("/dev/stdin", "utf-8");
-      args.unshift(note);
+      args.unshift(pipedNote);
     }
     main.apply(main, args).catch(handleError)
       .catch(err => {

@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 'use strict';
 
-const fs = require('fs');
 const { program } = require('commander');
 const util = require('util');
 const inquirer = require('inquirer');
@@ -17,6 +16,7 @@ const {
   MissingRequiredArgumentError,
   GeneralError
 } = require('./lib/errors');
+const { readPipedInput } = require('./lib/stdin');
 
 program
   .version(pkg.version)
@@ -212,8 +212,9 @@ async function main(timeEntryId, note) {
 
   // detect if there’s any input piped into the program and use this input
   // as note
-  if (process.stdin.isTTY === undefined) {
-    note = fs.readFileSync('/dev/stdin', 'utf-8');
+  const pipedNote = readPipedInput();
+  if (pipedNote !== undefined) {
+    note = pipedNote;
   }
 
   return getTimeEntryData(timeEntryId)
