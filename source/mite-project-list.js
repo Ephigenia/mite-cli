@@ -19,8 +19,8 @@ program
     'optional id of a customer (use mite customer) to filter the projects by'
   )
   .option(
-    '--customer <regexp>',
-    'optional regular expression which matches on id and customer_name, case-insensitive'
+    '--customer <query>',
+    'optional case-insensitive literal text to match against customer name or id'
   )
   .option.apply(program, commandOptions.toArgs(
     commandOptions.columns,
@@ -71,31 +71,6 @@ Examples:
     mite projects list --columns id --plain | xargs -n1 mite project update --archived false
   `);
 
-/**
- * Filter function which searches for the given query in the project’s
- * customer name or ID
- *
- * @param {String} query customer name or ID
- * @param {Object} project
- * @param {String} project.customer_name
- * @param {Number} project.customer_id
- * @return {Boolean}
- */
-function filterProjectsByCustomerName(query, project) {
-  // no query given pass all projects as there’s probably no "customer"
-  // argument given to the CLI
-  if (!query) {
-    return true;
-  }
-  const { customer_name, customer_id } = project;
-  const regexp = new RegExp(query, 'i');
-  return (
-    customer_name === query ||
-    regexp.exec(customer_name) ||
-    regexp.exec(String(customer_id)
-  ));
-}
-
 async function main() {
   const opts = program.opts();
   const miteApi = require('./lib/mite-api')(config.get());
@@ -110,7 +85,7 @@ async function main() {
   return miteApi.getProjects(options)
     .then(projects => projects
       .filter(({ archived }) => opts.archived === 'all' ? true : archived === opts.archived)
-      .filter(filterProjectsByCustomerName.bind(null, opts.customer))
+      .filter(projectsCommand.filterByCustomer.bind(null, opts.customer))
     )
     .then(items => miteApi.sort(
       items,

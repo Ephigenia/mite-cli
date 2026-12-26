@@ -650,6 +650,13 @@ List, filter and search for projects. Example showing only archived projects ord
     │ Deployment    │ Example ltd. (73625)     │     80:00 h │      38:48 h │ █████░░░░░ │          - │
     └───────────────┴──────────────────────────┴─────────────┴──────────────┴────────────┴────────────┘
 
+Filter by a case-insensitive literal substring of the customer name or ID:
+
+    mite project list --customer webcompany
+
+The `--customer` option treats regular expression characters literally.
+Previously, it accepted regular expressions; update existing commands that use them.
+
 Export all projects using other columns as CSV:
 
     mite project list --columns id,customer-id,customer_name --json | jq -rM '.[] | @csv' > projects_export.csv
