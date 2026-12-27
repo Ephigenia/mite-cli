@@ -40,6 +40,8 @@ Module._load = function(request, parent, isMain) {
   return originalLoad.call(this, request, parent, isMain);
 };
 process.argv = [process.execPath, script, ...args];
+// Match a direct script invocation so Commander does not parse as node -e.
+process.execArgv = [];
 require(script);
 `;
 
