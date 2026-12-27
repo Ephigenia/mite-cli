@@ -67,15 +67,21 @@ Use `grep` to run only those tests where the describe and/or it blocks are match
 Releasing
 ===============================================================================
 
-### Check the new version recommended according to the git log:
+Releases are managed by [Release Please](https://github.com/googleapis/release-please).
+Pushes to `master` and `alpha` run the CI checks and, if they pass, create or
+update a release pull request. Review and merge that PR to create the GitHub
+release and publish the package to npm. Releases from `master` use npm's
+`latest` tag; releases from `alpha` use the `alpha` tag.
 
-    npm run version:recommend
+Publishing uses npm trusted publishing with OIDC and provenance; no npm token is
+stored in GitHub Actions. Before the first publish, configure the `mite-cli`
+package's Trusted Publisher on npmjs.com for GitHub Actions, repository
+`Ephigenia/mite-cli`, and workflow `default.yml`. Allow direct `npm publish`
+publishing for that trusted publisher. The workflow grants `id-token: write`,
+uses Node.js 24, and checks that npm is at least 11.5.1, as required for trusted
+publishing. See the [npm trusted publishers documentation](https://github.com/npm/documentation/blob/main/content/packages-and-modules/securing-your-code/trusted-publishers.mdx).
 
-### Check changelog output for next version
-
-    npm run changelog:preview
-
-### Create new Release & Publish:
-
-    npm version minor;
-    npm publish;
+The release workflow uses `GH_TOKEN` when configured, falling back to
+`GITHUB_TOKEN`. Use a suitable `GH_TOKEN` if release pull requests need to
+trigger their own CI workflows or otherwise require permissions beyond the
+default token.
