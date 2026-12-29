@@ -2,7 +2,7 @@
 'use strict';
 
 const { program } = require('commander');
-const inquirer = require('inquirer');
+const inquirer = require('./lib/inquirer');
 const colors = require('ansi-colors');
 
 const pkg = require('./../package.json');
