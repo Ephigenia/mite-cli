@@ -3,7 +3,7 @@
 
 const { program } = require('commander');
 const util = require('util');
-const inquirer = require('inquirer');
+const inquirer = require('./lib/inquirer');
 const formater = require('./lib/formater');
 const ExternalEditor = require('external-editor');
 
