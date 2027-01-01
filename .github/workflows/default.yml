@@ -24,7 +24,7 @@ jobs:
       with:
         # Full git history is needed to get a proper list of changed files within `super-linter`
         fetch-depth: 0
-    - uses: github/super-linter/slim@34dfdddf86c8da9508e3c52eb27bd8ac98d5d8a6 # v7
+    - uses: github/super-linter/slim@ecccb5e80af583b5e3d19585e7aba30a221dfbeb # v7
       env:
         DEFAULT_BRANCH: master
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
